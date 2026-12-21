@@ -26,6 +26,11 @@ idf.py build
 idf.py flash
 ```
 
+## License
+
+M5Stack's code in the Cardputer ADV User Demo is licensed under the [MIT License](LICENSE).
+Third-party code and dependencies retain their respective licenses.
+
 ## Acknowledgments
 
 This project references the following open-source libraries and resources:
