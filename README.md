@@ -26,6 +26,15 @@ idf.py build
 idf.py flash
 ```
 
+## License
+
+The [MIT License](LICENSE) covers M5Stack's code and artwork in the Cardputer ADV
+factory firmware, including the `ADV-V0.3` release. The artwork includes the boot
+logos (`logo.h` and `logo_adv.h`), launcher icons, status bar graphics, and other
+UI images.
+
+Third-party code and dependencies retain their respective licenses.
+
 ## Acknowledgments
 
 This project references the following open-source libraries and resources:
