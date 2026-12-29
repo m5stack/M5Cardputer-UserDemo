@@ -165,14 +165,13 @@ public:
 
         if (!passBusInit) {
             // configure SPI bus
-            spi_bus_config_t buscfg = {
-                .mosi_io_num     = this->spiMOSI,
-                .miso_io_num     = this->spiMISO,
-                .sclk_io_num     = this->spiSCK,
-                .quadwp_io_num   = -1,
-                .quadhd_io_num   = -1,
-                .max_transfer_sz = 4096,
-            };
+            spi_bus_config_t buscfg{};
+            buscfg.mosi_io_num     = this->spiMOSI;
+            buscfg.miso_io_num     = this->spiMISO;
+            buscfg.sclk_io_num     = this->spiSCK;
+            buscfg.quadwp_io_num   = -1;
+            buscfg.quadhd_io_num   = -1;
+            buscfg.max_transfer_sz = 4096;
 
             // initialize SPI bus
             ret = spi_bus_initialize(this->spiHost, &buscfg, SPI_DMA_CH_AUTO);
@@ -227,6 +226,7 @@ public:
     void spiTransfer(uint8_t* out, size_t len, uint8_t* in)
     {
         if (!this->spiDevice || len == 0) {
+            if (in) memset(in, 0, len);
             return;
         }
 
@@ -238,6 +238,8 @@ public:
 
         esp_err_t ret = spi_device_polling_transmit(this->spiDevice, &t);
         if (ret != ESP_OK) {
+            // RadioLib interprets a zero status byte as a failed SPI command.
+            if (in) memset(in, 0, len);
             ESP_LOGE("EspHal", "SPI transfer failed: %s", esp_err_to_name(ret));
         }
     }

@@ -40,18 +40,14 @@ void AppGPS::onOpen()
     GetHAL().canvas.setCursor(0, 0);
 
     GetHAL().canvas.setTextColor(TFT_ORANGE);
-    GetHAL().canvas.printf("Init Cap LoRa868...\n");
+    GetHAL().canvas.printf("Starting Cap GPS...\n");
     GetHAL().pushCanvas();
-    _is_cap_available = GetHAL().capLora868.init();
+    _is_cap_available = GetHAL().capLora868.initGPS();
     if (!_is_cap_available) {
         mclog::tagError(getAppInfo().name, "cap not available");
 
         GetHAL().canvas.setTextColor(TFT_ORANGE);
-        GetHAL().canvas.printf("Cap init failed.\n");
-        GetHAL().canvas.setTextColor(TFT_CYAN);
-        GetHAL().canvas.printf("Cap LoRa868 ");
-        GetHAL().canvas.setTextColor(TFT_WHITE);
-        GetHAL().canvas.printf("is required.\nPlease connect it\nto continue.");
+        GetHAL().canvas.printf("GPS init failed.\n");
 
         GetHAL().pushCanvas();
     }
@@ -139,7 +135,7 @@ void AppGPS::render_gps_data()
             } else {
                 GetHAL().canvas.setTextColor((uint32_t)0xFFFEB4);
                 GetHAL().canvas.setTextDatum(textdatum_t::middle_center);
-                GetHAL().canvas.drawString("No GPS Fix", 98, 52);
+                GetHAL().canvas.drawString(gps->passedChecksum() ? "No GPS Fix" : "Waiting for GPS", 98, 52);
             }
 
             // Divider

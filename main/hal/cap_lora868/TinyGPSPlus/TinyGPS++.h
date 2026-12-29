@@ -104,7 +104,8 @@ public:
         return fixMode;
     }
 
-    TinyGPSLocation() : valid(false), updated(false), fixQuality(Invalid), fixMode(N)
+    TinyGPSLocation()
+        : valid(false), updated(false), fixQuality(Invalid), newFixQuality(Invalid), fixMode(N), newFixMode(N)
     {
     }
 
