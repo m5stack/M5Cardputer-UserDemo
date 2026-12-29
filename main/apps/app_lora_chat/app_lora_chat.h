@@ -6,13 +6,8 @@
 #pragma once
 #include "view/lora_chat_view.h"
 #include <mooncake.h>
-#include <cstdint>
 #include <memory>
 
-/**
- * @brief
- *
- */
 class AppLoraChat : public mooncake::AppAbility {
 public:
     AppLoraChat();
@@ -24,10 +19,15 @@ public:
 
 private:
     std::unique_ptr<LoraChatView> _chat_view;
-    bool _is_cap_available    = false;
-    int _lora_receive_slot_id = -1;
-    uint32_t _time_count      = 0;
+    lora::Region _region  = lora::Region::Unset;
+    uint8_t _channel      = 0;
+    int _receive_slot     = -1;
+    int _tx_slot          = -1;
+    uint32_t _last_gps_ms = 0;
 
-    void send_message(const std::string& message);
+    void show_region_menu();
+    void select_region();
+    void open_chat();
+    void close_chat();
     void update_gps_broadcast();
 };

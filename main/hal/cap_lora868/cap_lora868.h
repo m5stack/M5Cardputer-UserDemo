@@ -5,37 +5,45 @@
  */
 #pragma once
 #include "TinyGPSPlus/TinyGPS++.h"
+#include "lora_policy.h"
 #include <mooncake_log_signal.h>
-#include <M5Unified.h>
+#include <memory>
 #include <string>
 
 class CapLoRa868 {
 public:
-    bool init();
+    CapLoRa868();
+    ~CapLoRa868();
+
+    enum class InitResult { Ready, InvalidRegion, RequiresU214, RadioError };
+    InitResult initLoRa(lora::Region region, unsigned channel);
+    void closeLoRa();
     void update();
+    const lora::Config& config() const
+    {
+        return _config;
+    }
+    const std::string& japanStationId() const
+    {
+        return _stationId;
+    }
 
-    /* ---------------------------------- LoRa ---------------------------------- */
-    struct lora_config {
-        static constexpr float ferq              = 868.0f;
-        static constexpr float bw                = 500.0f;
-        static constexpr uint8_t sf              = 7;
-        static constexpr uint8_t cr              = 5;
-        static constexpr uint8_t syncWord        = 0x34;
-        static constexpr int8_t power            = 10;
-        static constexpr uint16_t preambleLength = 10;
-    };
-
-    bool loraSendMsg(const std::string& msg);
+    lora::TxResult loraSendMsg(const std::string& msg);
     mclog::Signal<const std::string&> onLoraMsg;
+    mclog::Signal<bool> onLoraTx;
 
-    /* ----------------------------------- GPS ---------------------------------- */
+    bool initGPS();
     TinyGPSPlus* borrowGPS();
     void returnGPS();
 
 private:
-    bool _is_inited = false;
+    struct Radio;
+    std::unique_ptr<Radio> _radio;
+    lora::Config _config{};
+    lora::JapanTxBudget _jpBudget;
+    int64_t _txStartedUs  = 0;
+    uint32_t _txAirtimeUs = 0;
+    std::string _stationId;
 
-    bool lora_init();
-    void lora_update();
-    bool gps_init();
+    void finish_tx(bool sent);
 };

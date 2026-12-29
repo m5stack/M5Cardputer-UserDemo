@@ -8,25 +8,31 @@
 
 class LoraChatView : public ChatView {
 public:
+    static void showRegionMenu(lora::Region region, uint8_t channel, const char* error = nullptr);
+    void open();
     void update() override;
-    inline bool isGpsMode() const
+    bool isGpsMode() const
     {
         return _is_gps_mode;
     }
-    inline const std::string& getDeviceId() const
+    const std::string& gpsId() const
     {
-        return _device_id;
+        return _gps_id;
     }
+    void showTxResult(lora::TxResult result);
+    void finishTx(bool sent);
+    void waitingForFix();
 
 private:
-    static constexpr int LORA_CONFIG_PANEL_HEIGHT = 14;
+    static constexpr int CONFIG_HEIGHT = 14;
+    static constexpr int CHAT_TOP      = CONFIG_HEIGHT + INPUT_PANEL_HEIGHT + 12;
 
     bool _is_gps_mode = false;
-    std::string _device_id;
+    bool _sending     = false;
+    std::string _gps_id;
+    const char* _status = nullptr;
 
     void render_chat_interface() override;
     void render_input_panel() override;
-    void render_lora_config_panel();
-    void render_gps_broadcast_panel();
     void send_message() override;
 };
